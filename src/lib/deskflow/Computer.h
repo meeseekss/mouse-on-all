@@ -290,7 +290,15 @@ protected:
   void leavePrimary();
   void leaveSecondary();
 
+  // liquid edge overlay: tell it where the cursor crossed
+  void notifyEdgeCrossing(bool entering) const;
+  void trackEdgePress(int32_t x, int32_t y);
+
 private:
+  // push accumulated while the server holds the cursor at an edge
+  int m_edgePressSide = -1;
+  double m_edgePress = 0;
+
   // our platform dependent computer
   IPlatformComputer *m_computer = nullptr;
 

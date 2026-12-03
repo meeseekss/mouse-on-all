@@ -13,8 +13,10 @@
 
 #include "common/I18N.h"
 #include "common/Settings.h"
+#include "gui/LiquidGlass.h"
 #include "gui/TlsUtility.h"
 #include "gui/core/NetworkMonitor.h"
+#include "gui/widgets/LiquidEdgeSettings.h"
 #include "gui/widgets/SettingsDialogButtonBox.h"
 
 #include <QComboBox>
@@ -33,6 +35,12 @@ SettingsDialog::SettingsDialog(QWidget *parent, const ServerConfig &serverConfig
 
   ui->setupUi(this);
   layout()->addWidget(m_buttonBox);
+
+  // liquid edge page, second tab
+  m_liquidEdge = new deskflow::gui::LiquidEdgeSettings(this);
+  ui->tabWidget->insertTab(1, m_liquidEdge, tr("Liquid &edge"));
+  deskflow::gui::applyLiquidGlass(this);
+
   ui->tabWidget->setCurrentIndex(0);
 
   // these are enabled by the control next to them
@@ -121,6 +129,7 @@ void SettingsDialog::initConnections() const
   // Connect modifiable controls
   connect(ui->rbIconMono, &QRadioButton::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->sbPort, &QSpinBox::valueChanged, this, &SettingsDialog::setButtonBoxEnabledButtons);
+  connect(m_liquidEdge, &deskflow::gui::LiquidEdgeSettings::changed, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->comboLogLevel, &QComboBox::currentIndexChanged, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->comboInterface, &QComboBox::currentIndexChanged, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->comboTlsKeyLength, &QComboBox::currentIndexChanged, this, &SettingsDialog::setButtonBoxEnabledButtons);
@@ -249,12 +258,14 @@ void SettingsDialog::accept()
   else
     mode = Settings::ProcessMode::Desktop;
   Settings::setValue(Settings::Core::ProcessMode, mode);
+  m_liquidEdge->save();
 
   QDialog::accept();
 }
 
 void SettingsDialog::loadFromConfig()
 {
+  m_liquidEdge->load();
   ui->sbPort->setValue(Settings::value(Settings::Core::Port).toInt());
   ui->comboLogLevel->setCurrentIndex(
       ui->comboLogLevel->findData(Settings::logLevelText(), Qt::UserRole, Qt::MatchFixedString)
@@ -448,7 +459,7 @@ bool SettingsDialog::isModified() const
 
   if (!ignoreInterface)
     modified = modified || ui->comboInterface->currentText() != Settings::value(Settings::Core::Interface).toString();
-  return modified;
+  return modified || m_liquidEdge->isModified();
 }
 
 bool SettingsDialog::isDefault() const
@@ -486,6 +497,7 @@ bool SettingsDialog::isDefault() const
 
 void SettingsDialog::resetToDefault()
 {
+  m_liquidEdge->resetToDefault();
   ui->sbPort->setValue(Settings::defaultValue(Settings::Core::Port).toInt());
   ui->comboLogLevel->setCurrentIndex(
       static_cast<int>(LogLevel::fromOption(Settings::defaultValue(Settings::Log::Level).toString()))

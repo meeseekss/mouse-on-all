@@ -10,6 +10,8 @@ add_executable(${target}
   CoreArgs.h
   CoreArgParser.h
   CoreArgParser.cpp
+  EdgeOverlay.cpp
+  EdgeOverlay.h
 )
 
 if(WIN32)

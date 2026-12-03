@@ -387,6 +387,15 @@ QVariant Settings::defaultValue(const QString &key)
   if (key == Server::ClipboardSize)
     return 3; // 3 MiB
 
+  if (key == Core::EdgeTension)
+    return 1.6;
+
+  if (key == Core::EdgeViscosity)
+    return 0.22;
+
+  if (key == Core::EdgeRefraction || key == Core::EdgeSize)
+    return 1.0;
+
   return QVariant();
 }
 

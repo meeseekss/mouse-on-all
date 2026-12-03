@@ -7,6 +7,7 @@
  */
 
 #include "CoreArgParser.h"
+#include "EdgeOverlay.h"
 
 #include "arch/Arch.h"
 #include "base/EventQueue.h"
@@ -26,6 +27,8 @@
 #include <QSharedMemory>
 #include <QTextStream>
 #include <QThread>
+
+#include <memory>
 
 void qtMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &message)
 {
@@ -71,6 +74,12 @@ int main(int argc, char **argv)
 {
 #if defined(Q_OS_WIN)
   ArchMiscWindows::setInstanceWin32(GetModuleHandle(nullptr));
+#endif
+
+#if defined(Q_OS_WIN)
+  // the core works in physical pixels; keep Qt in the same space so the
+  // liquid edge overlay lands exactly where the cursor crosses
+  qputenv("QT_ENABLE_HIGHDPI_SCALING", "0");
 #endif
 
   QApplication::setApplicationName(QStringLiteral("%1 Core").arg(kAppName));
@@ -126,6 +135,11 @@ int main(int argc, char **argv)
       ipcServer, &deskflow::core::ipc::IpcServer::stopProcessRequested, coreApp, &App::quit, Qt::DirectConnection
   );
   ipcServer->listen();
+
+  // liquid edge overlay, drawn on this (GUI) thread
+  std::unique_ptr<deskflow::core::EdgeOverlay> edgeOverlay;
+  if (deskflow::core::EdgeOverlay::isSupported())
+    edgeOverlay = std::make_unique<deskflow::core::EdgeOverlay>();
 
   QThread coreThread;
   QObject::connect(&coreThread, &QThread::finished, &app, &QApplication::quit);

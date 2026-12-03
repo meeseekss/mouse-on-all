@@ -12,6 +12,9 @@
 #include "gui/config/ServerConfig.h"
 
 class SettingsDialogButtonBox;
+namespace deskflow::gui {
+class LiquidEdgeSettings;
+}
 
 namespace Ui {
 class SettingsDialog;
@@ -87,4 +90,5 @@ private:
   std::unique_ptr<Ui::SettingsDialog> ui;
   const ServerConfig &m_serverConfig;
   SettingsDialogButtonBox *m_buttonBox = nullptr;
+  deskflow::gui::LiquidEdgeSettings *m_liquidEdge = nullptr;
 };
