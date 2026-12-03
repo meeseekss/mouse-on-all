@@ -63,6 +63,12 @@ public:
     inline static const auto ComputerEnterCommand = QStringLiteral("core/enterCommand");
     inline static const auto EnableExitCommand = QStringLiteral("core/enableExitCommand");
     inline static const auto ComputerExitCommand = QStringLiteral("core/exitCommand");
+    inline static const auto EdgeEffectEnabled = QStringLiteral("core/edgeEffect");
+    inline static const auto EdgeResistance = QStringLiteral("core/edgeResistance");
+    inline static const auto EdgeTension = QStringLiteral("core/edgeTension");
+    inline static const auto EdgeViscosity = QStringLiteral("core/edgeViscosity");
+    inline static const auto EdgeRefraction = QStringLiteral("core/edgeRefraction");
+    inline static const auto EdgeSize = QStringLiteral("core/edgeSize");
   };
   struct Daemon
   {
@@ -296,6 +302,12 @@ private:
     , Core::Display
     , Core::UseHooks
     , Core::Language
+    , Core::EdgeEffectEnabled
+    , Core::EdgeResistance
+    , Core::EdgeTension
+    , Core::EdgeViscosity
+    , Core::EdgeRefraction
+    , Core::EdgeSize
     , Daemon::ConfigFile
     , Daemon::Elevate
     , Daemon::LogFile
@@ -370,6 +382,8 @@ private:
   // When checking the default values this list contains the ones that default to true.
   inline static const QStringList m_defaultTrueValues = {
       Core::UseHooks
+    , Core::EdgeEffectEnabled
+    , Core::EdgeResistance
     , Gui::CloseToTray
     , Gui::CloseReminder
     , Gui::LogExpanded

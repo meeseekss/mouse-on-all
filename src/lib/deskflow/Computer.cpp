@@ -8,6 +8,7 @@
 #include "deskflow/Computer.h"
 #include "base/IEventQueue.h"
 #include "base/Log.h"
+#include "common/EdgeEffect.h"
 #include "deskflow/IPlatformComputer.h"
 
 #include <QProcess>
@@ -148,6 +149,7 @@ void Computer::enter(KeyModifierMask toggleMask)
   } else {
     enterSecondary(toggleMask);
   }
+  notifyEdgeCrossing(true);
 
   if (Settings::value(Settings::Core::EnableEnterCommand).toBool()) {
     const auto commandLine = Settings::value(Settings::Core::ComputerEnterCommand).toString();
@@ -168,6 +170,11 @@ bool Computer::leave()
   if (!m_computer->canLeave()) {
     return false;
   }
+
+  // before leaving, while the cursor still sits at the edge it leaves through
+  notifyEdgeCrossing(false);
+  m_edgePressSide = -1;
+  m_edgePress = 0;
 
   if (m_isPrimary) {
     leavePrimary();
@@ -256,6 +263,53 @@ void Computer::mouseMove(int32_t x, int32_t y)
 {
   assert(!m_isPrimary);
   m_computer->fakeMouseMove(x, y);
+  trackEdgePress(x, y);
+}
+
+void Computer::notifyEdgeCrossing(bool entering) const
+{
+  using namespace deskflow::edge;
+  int32_t sx = 0, sy = 0, sw = 0, sh = 0;
+  int32_t cx = 0, cy = 0;
+  m_computer->getShape(sx, sy, sw, sh);
+  m_computer->getCursorPos(cx, cy);
+  const Rect screen{double(sx), double(sy), double(sw), double(sh)};
+  const Side side = nearestSide(screen, cx, cy);
+  // only real edge crossings: not the initial enter, a hotkey switch or the
+  // screensaver, where the cursor is somewhere inside the screen
+  constexpr double kEdgeSlack = 3.0;
+  if (toEdgeSpace(side, screen, cx, cy).inward > kEdgeSlack + 1.0)
+    return;
+  EventBus::instance().post({entering ? Event::Kind::Enter : Event::Kind::Leave, side, double(cx), double(cy), 0});
+}
+
+void Computer::trackEdgePress(int32_t x, int32_t y)
+{
+  // On a client the server keeps the cursor on the edge pixel while the user
+  // pushes through the liquid edge. Mirror the push so the dent shows here.
+  using namespace deskflow::edge;
+  int32_t sx = 0, sy = 0, sw = 0, sh = 0;
+  m_computer->getShape(sx, sy, sw, sh);
+  const Rect screen{double(sx), double(sy), double(sw), double(sh)};
+  const Side side = nearestSide(screen, x, y);
+  const bool onEdge = toEdgeSpace(side, screen, x, y).inward <= 1.0;
+
+  if (!onEdge) {
+    if (m_edgePressSide >= 0)
+      EventBus::instance().post({Event::Kind::Release, static_cast<Side>(m_edgePressSide), 0, 0, 0});
+    m_edgePressSide = -1;
+    m_edgePress = 0;
+    return;
+  }
+
+  if (m_edgePressSide != static_cast<int>(side)) {
+    m_edgePressSide = static_cast<int>(side);
+    m_edgePress = 0;
+    return; // just arrived at the edge, not pushing yet
+  }
+  constexpr double kPushPerEvent = 4.0;
+  m_edgePress += kPushPerEvent;
+  EventBus::instance().post({Event::Kind::Press, side, double(x), double(y), m_edgePress});
 }
 
 void Computer::mouseRelativeMove(int32_t dx, int32_t dy) const

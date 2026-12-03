@@ -10,6 +10,7 @@
 
 #include "base/Event.h"
 #include "base/Stopwatch.h"
+#include "common/EdgeEffect.h"
 #include "common/NetworkProtocol.h"
 #include "deskflow/Clipboard.h"
 #include "deskflow/ClipboardTypes.h"
@@ -390,6 +391,10 @@ private:
 
   BaseClientProxy *m_switchComputer = nullptr;
   double m_switchWaitDelay = 0.0;
+
+  // liquid edge: the cursor has to push through the edge before switching
+  deskflow::edge::Params m_edgeParams;
+  deskflow::edge::EdgeResistance m_edgeResistance;
   EventQueueTimer *m_switchWaitTimer = nullptr;
 
   // delay for double-tap computer switching

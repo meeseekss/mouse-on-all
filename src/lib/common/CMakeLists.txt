@@ -13,6 +13,11 @@ add_library(common STATIC
   Action.cpp
   Action.h
   Coordinate.h
+  EdgeEffect.cpp
+  EdgeEffect.h
+  EdgeEffectSettings.cpp
+  EdgeOverlayController.cpp
+  EdgeOverlayController.h
   Enums.h
   ExitCodes.h
   Hotkey.cpp

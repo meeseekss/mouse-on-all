@@ -10,6 +10,7 @@ if(APPLE)
   set (platform_sources
     OSXHelpers.h
     OSXHelpers.mm
+    LiquidGlassMac.mm
   )
 endif()
 
@@ -21,6 +22,8 @@ add_library(${target} STATIC
   Diagnostic.h
   FileTail.cpp
   FileTail.h
+  LiquidGlass.cpp
+  LiquidGlass.h
   Logger.cpp
   Logger.h
   MainWindow.cpp
@@ -101,6 +104,8 @@ add_library(${target} STATIC
   widgets/FingerprintPreview.h
   widgets/KeySequenceWidget.cpp
   widgets/KeySequenceWidget.h
+  widgets/LiquidEdgeSettings.cpp
+  widgets/LiquidEdgeSettings.h
   widgets/LogDock.cpp
   widgets/LogDock.h
   widgets/LogWidget.h
@@ -124,3 +129,11 @@ target_link_libraries(${target}
     net
     Qt6::Widgets
 )
+
+if(WIN32)
+  # Liquid Glass: acrylic system backdrop
+  target_link_libraries(${target} PRIVATE dwmapi)
+elseif(APPLE)
+  find_library(COCOA_LIBRARY Cocoa)
+  target_link_libraries(${target} PRIVATE ${COCOA_LIBRARY})
+endif()

@@ -55,6 +55,8 @@ Server::Server(ServerConfig &config, PrimaryClient *primaryClient, deskflow::Com
 
   std::string primaryName = getName(primaryClient);
 
+  m_edgeParams = deskflow::edge::Params::fromSettings();
+
   // clear clipboards
   for (auto &clipboard : m_clipboards) {
     clipboard.m_clipboardOwner = primaryName;
@@ -860,6 +862,42 @@ bool Server::isSwitchOkay(
     stopSwitch();
   }
 
+  // liquid edge: the edge behaves like a water surface that has to be pushed
+  // through. every mouse event against the edge adds to the push.
+  if (!preventSwitch) {
+    using deskflow::edge::Side;
+    Side side = Side::Left;
+    int32_t towardsEdge = 0;
+    switch (dir) {
+    case Direction::Left:
+      side = Side::Left;
+      towardsEdge = -m_xDelta;
+      break;
+    case Direction::Right:
+      side = Side::Right;
+      towardsEdge = m_xDelta;
+      break;
+    case Direction::Top:
+      side = Side::Top;
+      towardsEdge = -m_yDelta;
+      break;
+    case Direction::Bottom:
+      side = Side::Bottom;
+      towardsEdge = m_yDelta;
+      break;
+    default:
+      break;
+    }
+    // positions are clamped at the edge, so a push may report no motion
+    constexpr int32_t kMinPushPerEvent = 4;
+    const double amount = std::max(towardsEdge, kMinPushPerEvent);
+    const bool onPrimary = (m_active == m_primaryClient);
+    if (!m_edgeResistance.push(side, amount, xActive, yActive, m_edgeParams, onPrimary)) {
+      LOG_VERBOSE("pushing against the edge: %.0f/%.0f", m_edgeResistance.current(), m_edgeParams.breakPush());
+      preventSwitch = true;
+    }
+  }
+
   return !preventSwitch;
 }
 
@@ -867,10 +905,12 @@ void Server::noSwitch(int32_t x, int32_t y)
 {
   armSwitchTwoTap(x, y);
   stopSwitchWait();
+  m_edgeResistance.reset();
 }
 
 void Server::stopSwitch()
 {
+  m_edgeResistance.reset();
   if (m_switchComputer != nullptr) {
     m_switchComputer = nullptr;
     m_switchDir = Direction::NoDirection;

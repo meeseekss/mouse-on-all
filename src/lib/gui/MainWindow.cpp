@@ -24,6 +24,7 @@
 #include "common/Settings.h"
 #include "common/UrlConstants.h"
 #include "common/VersionInfo.h"
+#include "gui/LiquidGlass.h"
 #include "gui/Messages.h"
 #include "gui/TlsUtility.h"
 #include "gui/core/CoreProcess.h"
@@ -84,6 +85,7 @@ MainWindow::MainWindow()
       m_networkMonitor{new NetworkMonitor(this)}
 {
   ui->setupUi(this);
+  deskflow::gui::applyLiquidGlass(this);
 
   setWindowIcon(QIcon::fromTheme(kRevFqdnName));
 
