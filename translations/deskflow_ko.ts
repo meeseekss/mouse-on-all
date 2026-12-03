@@ -1295,6 +1295,10 @@ Enabling this setting will disable the server config GUI.</source>
         <source>Remove all settings</source>
         <translation type="unfinished">모든 설정 제거</translation>
     </message>
+    <message>
+        <source>Liquid &amp;edge</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialogButtonBox</name>
@@ -1393,6 +1397,37 @@ Enabling this setting will disable the server config GUI.</source>
     <message>
         <source>Encryption Disabled</source>
         <translation>암호화 사용 안 함</translation>
+    </message>
+</context>
+<context>
+    <name>deskflow::gui::LiquidEdgeSettings</name>
+    <message>
+        <source>The screen edge behaves like a water surface: push the cursor against it to break through, and the glass stretches out with it on the other computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the liquid glass effect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resist at the edge (push to switch computers)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Surface tension</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Viscosity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light refraction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Droplet size</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
