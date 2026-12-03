@@ -289,10 +289,10 @@ void LiquidEdgeSettings::load()
   const auto p = Params::fromSettings();
   m_enabled->setChecked(p.enabled);
   m_resistance->setChecked(p.resistance);
-  m_tension->setValue(std::lround(p.tension * kSliderScale));
-  m_viscosity->setValue(std::lround(p.viscosity * kSliderScale));
-  m_refraction->setValue(std::lround(p.refraction * kSliderScale));
-  m_size->setValue(std::lround(p.size * kSliderScale));
+  m_tension->setValue(static_cast<int>(std::lround(p.tension * kSliderScale)));
+  m_viscosity->setValue(static_cast<int>(std::lround(p.viscosity * kSliderScale)));
+  m_refraction->setValue(static_cast<int>(std::lround(p.refraction * kSliderScale)));
+  m_size->setValue(static_cast<int>(std::lround(p.size * kSliderScale)));
   updateLabels();
 }
 
@@ -312,10 +312,10 @@ void LiquidEdgeSettings::resetToDefault()
   const Params d;
   m_enabled->setChecked(d.enabled);
   m_resistance->setChecked(d.resistance);
-  m_tension->setValue(std::lround(d.tension * kSliderScale));
-  m_viscosity->setValue(std::lround(d.viscosity * kSliderScale));
-  m_refraction->setValue(std::lround(d.refraction * kSliderScale));
-  m_size->setValue(std::lround(d.size * kSliderScale));
+  m_tension->setValue(static_cast<int>(std::lround(d.tension * kSliderScale)));
+  m_viscosity->setValue(static_cast<int>(std::lround(d.viscosity * kSliderScale)));
+  m_refraction->setValue(static_cast<int>(std::lround(d.refraction * kSliderScale)));
+  m_size->setValue(static_cast<int>(std::lround(d.size * kSliderScale)));
 }
 
 bool LiquidEdgeSettings::isModified() const
